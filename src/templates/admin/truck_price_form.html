@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ 'Edit' if truck_price else 'Add' }} Truck Price - Fitsol Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <img src="https://fitsol.green/_next/static/media/logo.1707669a.svg" alt="Fitsol" class="logo">
+                <span class="nav-title">{{ 'Edit' if truck_price else 'Add' }} Truck Price</span>
+            </div>
+            <div class="nav-right">
+                <a href="{{ url_for('transport.truck_prices') }}" class="btn-secondary">Back to Truck Prices</a>
+            </div>
+            <a href="/" class="btn-logout">Packaging Tool</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="form-card">
+            <h2>{{ 'Edit' if truck_price else 'Create New' }} Truck Price</h2>
+
+            <form method="POST">
+                {% if truck_price %}
+                <div class="info-box">
+                    <strong>Route:</strong> {{ truck_price.source }} → {{ truck_price.destination }}<br>
+                    <strong>Size:</strong> {{ truck_price.size_in_feet }}ft<br>
+                    <strong>Current Price:</strong> ₹{{ "{:,.0f}".format(truck_price.price) }}
+                </div>
+                {% endif %}
+
+                <h3>Route Information</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Source*</label>
+                        <select name="source" required>
+                            <option value="">Select Source</option>
+                            {% for location in locations %}
+                            <option value="{{ location.location }}"
+                                {{ 'selected' if truck_price and truck_price.source == location.location else '' }}>
+                                {{ location.location }}, {{ location.country }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Destination*</label>
+                        <select name="destination" required>
+                            <option value="">Select Destination</option>
+                            {% for location in locations %}
+                            <option value="{{ location.location }}"
+                                {{ 'selected' if truck_price and truck_price.destination == location.location else '' }}>
+                                {{ location.location }}, {{ location.country }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Distance (km)*</label>
+                        <input type="number" step="0.1" name="distance_km"
+                               value="{{ truck_price.distance_km if truck_price else '' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Fuel Type*</label>
+                        <select name="fuel_type_name" required>
+                            {% for fuel in fuels %}
+                            <option value="{{ fuel.name }}"
+                                {{ 'selected' if truck_price and truck_price.fuel_type.name == fuel.name else '' }}>
+                                {{ fuel.name }} ({{ fuel.unit }}) - ₹{{ fuel.cost_per_unit }}/{{ fuel.unit }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <h3>Truck Specifications</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Truck Size (feet)*</label>
+                        <input type="number" step="0.1" name="size_in_feet"
+                               value="{{ truck_price.size_in_feet if truck_price else '' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Weight Capacity (tonnes)*</label>
+                        <input type="number" step="0.1" name="weight_in_tonne"
+                               value="{{ truck_price.weight_in_tonne if truck_price else '' }}" required>
+                    </div>
+                </div>
+
+                <h3>Pricing</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Total Price (₹)*</label>
+                        <input type="number" step="0.01" name="price"
+                               value="{{ truck_price.price if truck_price else '' }}"
+                               oninput="calculatePricePerKm()" id="price" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Price per km (₹)</label>
+                        <input type="text" id="price_per_km" readonly
+                               style="background-color: #f8f9fa; color: #6c757d;">
+                        <small class="form-text">Calculated automatically</small>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">{{ 'Update' if truck_price else 'Create' }} Truck Price</button>
+                    <a href="{{ url_for('transport.truck_prices') }}" class="btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function calculatePricePerKm() {
+            const price = parseFloat(document.getElementById('price').value) || 0;
+            const distance = parseFloat(document.querySelector('input[name="distance_km"]').value) || 0;
+
+            if (distance > 0) {
+                const pricePerKm = price / distance;
+                document.getElementById('price_per_km').value = '₹' + pricePerKm.toFixed(2) + '/km';
+            } else {
+                document.getElementById('price_per_km').value = '';
+            }
+        }
+
+        // Update price per km when distance changes too
+        document.querySelector('input[name="distance_km"]').addEventListener('input', calculatePricePerKm);
+
+        // Calculate initial value if editing
+        {% if truck_price %}
+        calculatePricePerKm();
+        {% endif %}
+    </script>
+</body>
+</html>

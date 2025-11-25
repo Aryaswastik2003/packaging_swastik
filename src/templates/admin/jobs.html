@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jobs History - Fitsol Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <img src="https://fitsol.green/_next/static/media/logo.1707669a.svg" alt="Fitsol" class="logo">
+                <span class="nav-title">Jobs History</span>
+            </div>
+            <a href="/" class="btn-logout">Packaging Tool</a>
+
+            <div class="nav-right">
+                <a href="{{ url_for('admin.dashboard') }}" class="btn-secondary">Dashboard</a>
+                <a href="{{ url_for('admin.logout') }}" class="btn-logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="page-header">
+            <h1>Jobs History</h1>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-card">
+            <form method="GET" action="{{ url_for('admin.jobs') }}">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>Status</label>
+                        <select name="status" onchange="this.form.submit()">
+                            <option value="">All Statuses</option>
+                            {% for status in statuses %}
+                                <option value="{{ status }}" {{ 'selected' if status == current_status else '' }}>
+                                    {{ status }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>User Email</label>
+                        <input type="text" name="email" value="{{ current_email }}" placeholder="Filter by email">
+                    </div>
+                    <div class="filter-group">
+                        <button type="submit" class="btn-primary">Filter</button>
+                        <a href="{{ url_for('admin.jobs') }}" class="btn-secondary">Clear</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Job ID</th>
+                        <th>Endpoint</th>
+                        <th>User</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in jobs %}
+                    <tr>
+                        <td><code class="job-id">{{ job.job_id[:8] }}...</code></td>
+                        <td><span class="endpoint-badge">{{ job.endpoint }}</span></td>
+                        <td>{{ job.user_email or 'N/A' }}</td>
+                        <td>
+                            <span class="status-badge status-{{ job.status }}">
+                                {{ job.status }}
+                            </span>
+                        </td>
+                        <td class="date-cell">{{ job.created_at.strftime('%Y-%m-%d %H:%M') if job.created_at else 'N/A' }}</td>
+                        <td class="action-buttons">
+                            <a href="{{ url_for('admin.view_job', job_id=job.job_id) }}" class="btn-view">View Details</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if total_pages > 1 %}
+        <div class="pagination">
+            {% if page > 1 %}
+                <a href="?page={{ page - 1 }}&status={{ current_status }}&email={{ current_email }}" class="page-link">← Previous</a>
+            {% endif %}
+
+            <span class="page-info">Page {{ page }} of {{ total_pages }}</span>
+
+            {% if page < total_pages %}
+                <a href="?page={{ page + 1 }}&status={{ current_status }}&email={{ current_email }}" class="page-link">Next →</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <style>
+        .filters-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: 200px 1fr auto;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .job-id {
+            background: #f0f0f0;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-family: monospace;
+        }
+
+        .endpoint-badge {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-box_recommended {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-processing {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-failed, .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .date-cell {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .btn-view {
+            background: #17a2b8;
+            color: white;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 13px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-view:hover {
+            background: #138496;
+        }
+
+        @media (max-width: 768px) {
+            .filter-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</body>
+</html>

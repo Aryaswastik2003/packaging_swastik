@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ 'Edit' if box else 'Add' }} Box - Fitsol Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <img src="https://fitsol.green/_next/static/media/logo.1707669a.svg" alt="Fitsol" class="logo">
+                <span class="nav-title">{{ 'Edit' if box else 'Add' }} Box</span>
+            </div>
+            <div class="nav-right">
+                <a href="{{ url_for('admin.boxes') }}" class="btn-secondary">Back to Boxes</a>
+            </div>
+            <a href="/" class="btn-logout">Packaging Tool</a>
+
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="form-card">
+            <h2>{{ 'Edit' if box else 'Create New' }} Box</h2>
+
+            <form method="POST">
+                {% if not box %}
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Box Type*</label>
+                        <select name="box_type" required>
+                            <option value="Foldable Crate">Foldable Crate</option>
+                            <option value="FLC">FLC</option>
+                            <option value="PLS">PLS</option>
+                            <option value="PP Box">PP Box</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h3>Dimensions (mm)</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Length*</label>
+                        <input type="number" name="dim_l" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Width*</label>
+                        <input type="number" name="dim_w" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Height*</label>
+                        <input type="number" name="dim_h" required>
+                    </div>
+                </div>
+
+                <h3>Internal Dimensions (mm)</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Length*</label>
+                        <input type="number" name="int_l" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Width*</label>
+                        <input type="number" name="int_w" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Height*</label>
+                        <input type="number" name="int_h" required>
+                    </div>
+                </div>
+                {% else %}
+                <div class="info-box">
+                    <strong>Box Type:</strong> {{ box.box_type }}<br>
+                    <strong>Dimensions:</strong> {{ box.dims[0] }} × {{ box.dims[1] }} × {{ box.dims[2] }} mm<br>
+                    <strong>Internal:</strong> {{ box.internal_dims[0] }} × {{ box.internal_dims[1] }} × {{ box.internal_dims[2] }} mm
+                </div>
+                {% endif %}
+
+                <h3>Specifications</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Capacity (kg)*</label>
+                        <input type="number" step="0.01" name="capacity_kg" value="{{ box.capacity_kg if box else '' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Empty Weight (kg)*</label>
+                        <input type="number" step="0.01" name="empty_weight_kg" value="{{ box.empty_weight_kg if box else '' }}" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Asset Cost (₹)*</label>
+                        <input type="number" step="0.01" name="asset_cost" value="{{ box.asset_cost if box else '' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Weight Limit per Part (kg)*</label>
+                        <input type="number" step="0.01" name="weight_limit_per_part_kg" value="{{ box.weight_limit_per_part_kg if box else '' }}" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Forklift Required*</label>
+                        <select name="required_forklift">
+                            <option value="optional" {{ 'selected' if box and box.required_forklift == 'optional' else '' }}>Optional</option>
+                            <option value="yes" {{ 'selected' if box and box.required_forklift == 'yes' else '' }}>Yes</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Image Path</label>
+                        <input type="text" name="image" value="{{ box.image if box else '' }}" placeholder="images/box/filename.jpg">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">{{ 'Update' if box else 'Create' }} Box</button>
+                    <a href="{{ url_for('admin.boxes') }}" class="btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

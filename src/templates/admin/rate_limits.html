@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rate Limits Configuration - Fitsol Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <img src="https://fitsol.green/_next/static/media/logo.1707669a.svg" alt="Fitsol" class="logo">
+                <span class="nav-title">Rate Limits Configuration</span>
+            </div>
+            <div class="nav-right">
+                <a href="{{ url_for('admin.dashboard') }}" class="btn-secondary">Dashboard</a>
+                <a href="/" class="btn-logout">Packaging Tool</a>
+
+                <a href="{{ url_for('admin.logout') }}" class="btn-logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="form-card">
+            <h2>Rate Limits Configuration</h2>
+            <p class="subtitle">Configure the maximum number of requests allowed per user and globally.</p>
+
+            <form method="POST">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>User Daily Limit*</label>
+                        <input type="number" name="user_daily_limit" value="{{ config.user_daily_limit if config else 50 }}" required>
+                        <small>Maximum requests per user per 24 hours</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Global Daily Limit*</label>
+                        <input type="number" name="global_daily_limit" value="{{ config.global_daily_limit if config else 5000 }}" required>
+                        <small>Maximum total requests per day (all users)</small>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Update Rate Limits</button>
+                </div>
+            </form>
+
+            <div class="info-box" style="margin-top: 30px;">
+                <strong>ℹ️ Note:</strong><br>
+                - Changes take effect immediately<br>
+                - User limit is per 24-hour rolling window<br>
+                - Global limit resets daily at midnight UTC
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,8 @@
+name,unit,cost_per_unit,region
+Diesel Standard,L,110,IN
+Diesel Bio Blend B20,L,120,IN
+Diesel Bio Blend B30,L,130,IN
+Compressed Natural Gas (CNG),kg,80,IN
+Liquefied Natural Gas (LNG),kg,95,IN
+Electric Cell (EVs),kWh,12,IN
+Hydrogen Fuel Cell (HFCVs),kg,500,IN

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ 'Edit' if truck else 'Add' }} Truck - Fitsol Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <img src="https://fitsol.green/_next/static/media/logo.1707669a.svg" alt="Fitsol" class="logo">
+                <span class="nav-title">{{ 'Edit' if truck else 'Add' }} Truck</span>
+            </div>
+            <div class="nav-right">
+                <a href="{{ url_for('transport.trucks') }}" class="btn-secondary">Back to Trucks</a>
+            </div>
+            <a href="/" class="btn-logout">Packaging Tool</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="form-card">
+            <h2>{{ 'Edit' if truck else 'Create New' }} Truck</h2>
+
+            <form method="POST">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Truck Name*</label>
+                        <input type="text" name="name" value="{{ truck.name if truck else '' }}"
+                               {{ 'readonly' if truck else '' }} required>
+                        {% if truck %}
+                        <small class="form-text">Truck name cannot be changed</small>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Category*</label>
+                        <select name="category" required>
+                            {% for category in truck_categories %}
+                            <option value="{{ category.value }}"
+                                {{ 'selected' if truck and truck.category == category else '' }}>
+                                {{ category.value }} -
+                                {% if category.value == 'HCV' %}Heavy Commercial Vehicle
+                                {% elif category.value == 'MCV' %}Medium Commercial Vehicle
+                                {% elif category.value == 'LCV' %}Light Commercial Vehicle
+                                {% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Fuel Type*</label>
+                        <select name="fuel_type_name" required>
+                            {% for fuel in fuels %}
+                            <option value="{{ fuel.name }}"
+                                {{ 'selected' if truck and truck.fuel_type.name == fuel.name else '' }}>
+                                {{ fuel.name }} ({{ fuel.unit }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <h3>Capacity & Specifications</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Weight Capacity (tonnes)*</label>
+                        <input type="number" step="0.1" name="weight_capacity_tonne"
+                               value="{{ truck.weight_capacity_tonne if truck else '' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mileage per km*</label>
+                        <input type="number" step="0.1" name="mileage_per_km"
+                               value="{{ truck.mileage_per_km if truck else '' }}" required>
+                    </div>
+                </div>
+
+                <h3>Container Dimensions (feet)</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Length (ft)*</label>
+                        <input type="number" step="0.1" name="container_length"
+                               value="{{ truck.container_length if truck else '' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Width (ft)*</label>
+                        <input type="number" step="0.1" name="container_width"
+                               value="{{ truck.container_width if truck else '' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Height (ft)*</label>
+                        <input type="number" step="0.1" name="container_height"
+                               value="{{ truck.container_height if truck else '' }}" required>
+                    </div>
+                </div>
+
+                <h3>Emissions</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>CO2 Emission Factor*</label>
+                        <input type="number" step="0.01" name="ef_CO2"
+                               value="{{ truck.emission_factor.get('ef_CO2', '') if truck else '' }}"
+                               placeholder="e.g., 0.3" required>
+                        <small class="form-text">CO2 emissions per km</small>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">{{ 'Update' if truck else 'Create' }} Truck</button>
+                    <a href="{{ url_for('transport.trucks') }}" class="btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

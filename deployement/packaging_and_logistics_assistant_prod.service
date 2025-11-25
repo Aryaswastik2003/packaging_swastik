@@ -1,0 +1,30 @@
+## Create file
+# nano /etc/systemd/system/packaging_and_logistics_assistant_prod.service
+
+## after saving the file run these
+# sudo systemctl daemon-reload
+# sudo systemctl enable packaging_and_logistics_assistant_prod
+# sudo systemctl start packaging_and_logistics_assistant_prod
+# sudo systemctl restart packaging_and_logistics_assistant_prod
+# sudo systemctl status packaging_and_logistics_assistant_prod
+
+# sudo journalctl -u packaging_and_logistics_assistant_prod -f
+
+## to stop
+# sudo systemctl stop packaging_and_logistics_assistant_prod
+
+[Unit]
+Description=packaging_and_logistics_assistant_prod
+After=network.target
+
+[Service]
+User=root
+WorkingDirectory=/root/dev/packaging_and_logistics_assistant
+ExecStart=/root/prod/packaging_and_logistics_assistant/.venv/bin/uvicorn src.app:app --host 0.0.0.0 --port 6001
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
+

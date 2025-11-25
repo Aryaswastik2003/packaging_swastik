@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="/">← Back to Form</a>
+</div>
+
+<div class="result-card">
+    <h3>Recommended Packaging Solution</h3>
+
+    <div class="info-card">
+        <h4>Box Recommendation: {{ box_details['Box Type'] }}</h4>
+        <div class="specs-grid">
+            <div class="spec-item">
+                <label>Box Dimensions (L×W×H)</label>
+                <value>{{ box_details['Box Dimensions'][0] }} × {{ box_details['Box Dimensions'][1] }} × {{ box_details['Box Dimensions'][2] }} mm</value>
+            </div>
+            <div class="spec-item">
+                <label>Max Parts per Box</label>
+                <value>{{ box_details['Max Parts'] }}</value>
+            </div>
+            <div class="spec-item">
+                <label>Cost per Part</label>
+                <value style="color:#E91E63;">₹{{ "%.2f"|format(cost_breakdown.cost_per_part) }}</value>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="result-card">
+    {{ matrix_viz_html|safe }}
+</div>
+
+{% if truck_viz_html %}
+<div class="result-card">
+    <h3>Truck Optimization</h3>
+    {{ truck_viz_html|safe }}
+</div>
+{% endif %}
+{% endblock %}

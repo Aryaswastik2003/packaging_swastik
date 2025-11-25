@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Boxes - Fitsol Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <img src="https://fitsol.green/_next/static/media/logo.1707669a.svg" alt="Fitsol" class="logo">
+                <span class="nav-title">Manage Boxes</span>
+            </div>
+            <div class="nav-right">
+                <a href="{{ url_for('admin.dashboard') }}" class="btn-secondary">Dashboard</a>
+                <a href="/" class="btn-logout">Packaging Tool</a>
+                <a href="{{ url_for('admin.logout') }}" class="btn-logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="page-header">
+            <h1>Box Management</h1>
+            <a href="{{ url_for('admin.create_box') }}" class="btn-primary">+ Add New Box</a>
+        </div>
+
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Dimensions (L×W×H)</th>
+                        <th>Internal Dims</th>
+                        <th>Capacity (kg)</th>
+                        <th>Empty Weight (kg)</th>
+                        <th>Asset Cost</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for box in boxes %}
+                    <tr>
+                        <td><strong>{{ box.box_type }}</strong></td>
+                        <td>{{ box.dims[0] }} × {{ box.dims[1] }} × {{ box.dims[2] }}</td>
+                        <td>{{ box.internal_dims[0] }} × {{ box.internal_dims[1] }} × {{ box.internal_dims[2] }}</td>
+                        <td>{{ box.capacity_kg }}</td>
+                        <td>{{ box.empty_weight_kg }}</td>
+                        <td>₹{{ box.asset_cost }}</td>
+                        <td class="action-buttons">
+                            <a href="{{ url_for('admin.edit_box', box_key=box.box_key) }}" class="btn-edit">Edit</a>
+                            <form method="POST" action="{{ url_for('admin.delete_box', box_key=box.box_key) }}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this box?');">
+                                <button type="submit" class="btn-delete">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if total_pages > 1 %}
+        <div class="pagination">
+            {% if page > 1 %}
+                <a href="?page={{ page - 1 }}" class="page-link">← Previous</a>
+            {% endif %}
+
+            <span class="page-info">Page {{ page }} of {{ total_pages }}</span>
+
+            {% if page < total_pages %}
+                <a href="?page={{ page + 1 }}" class="page-link">Next →</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

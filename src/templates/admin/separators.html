@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Separators - Fitsol Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <img src="https://fitsol.green/_next/static/media/logo.1707669a.svg" alt="Fitsol" class="logo">
+                <span class="nav-title">Manage Separators</span>
+            </div>
+            <div class="nav-right">
+                <a href="{{ url_for('admin.dashboard') }}" class="btn-secondary">Dashboard</a>
+                <a href="/" class="btn-logout">Packaging Tool</a>
+
+                <a href="{{ url_for('admin.logout') }}" class="btn-logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="page-header">
+            <h1>Separator Management</h1>
+            <a href="{{ url_for('admin.create_separator') }}" class="btn-primary">+ Add New Separator</a>
+        </div>
+
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Thickness (mm)</th>
+                        <th>GSM</th>
+                        <th>Min Weight (kg)</th>
+                        <th>Max Weight (kg)</th>
+                        <th>Cost per Kg (₹)</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sep in separators %}
+                    <tr>
+                        <td>{{ sep.thickness }}</td>
+                        <td><strong>{{ sep.gsm }}</strong></td>
+                        <td>{{ sep.min_kg }}</td>
+                        <td>{{ sep.max_kg }}</td>
+                        <td>₹{{ sep.cost_per_kg }}</td>
+                        <td class="action-buttons">
+                            <a href="{{ url_for('admin.edit_separator', gsm=sep.gsm) }}" class="btn-edit">Edit</a>
+                            <form method="POST" action="{{ url_for('admin.delete_separator', gsm=sep.gsm) }}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this separator?');">
+                                <button type="submit" class="btn-delete">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if total_pages > 1 %}
+        <div class="pagination">
+            {% if page > 1 %}
+                <a href="?page={{ page - 1 }}" class="page-link">← Previous</a>
+            {% endif %}
+
+            <span class="page-info">Page {{ page }} of {{ total_pages }}</span>
+
+            {% if page < total_pages %}
+                <a href="?page={{ page + 1 }}" class="page-link">Next →</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

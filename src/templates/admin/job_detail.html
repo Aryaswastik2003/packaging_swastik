@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Details - Fitsol Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <img src="https://fitsol.green/_next/static/media/logo.1707669a.svg" alt="Fitsol" class="logo">
+                <span class="nav-title">Job Details</span>
+            </div>
+            <a href="/" class="btn-logout">Packaging Tool</a>
+
+            <div class="nav-right">
+                <a href="{{ url_for('admin.jobs') }}" class="btn-secondary">Back to Jobs</a>
+                <a href="{{ url_for('admin.logout') }}" class="btn-logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Job Header -->
+        <div class="job-header">
+            <div class="job-header-left">
+                <h1>Job Details</h1>
+                <p class="job-id-full">ID: <code>{{ job.job_id }}</code></p>
+            </div>
+            <div class="job-header-right">
+                <span class="status-badge status-{{ job.status }}">{{ job.status }}</span>
+                <span class="endpoint-badge-large">{{ job.endpoint }}</span>
+            </div>
+        </div>
+
+        <!-- Job Metadata -->
+        <div class="detail-card">
+            <h3>📋 Job Information</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>User Email</label>
+                    <value>{{ job.user_email or 'N/A' }}</value>
+                </div>
+                <div class="info-item">
+                    <label>User Mobile</label>
+                    <value>{{ job.user_mobile or 'N/A' }}</value>
+                </div>
+                <div class="info-item">
+                    <label>Created At</label>
+                    <value>{{ job.created_at.strftime('%Y-%m-%d %H:%M:%S UTC') if job.created_at else 'N/A' }}</value>
+                </div>
+                <div class="info-item">
+                    <label>Updated At</label>
+                    <value>{{ job.updated_at.strftime('%Y-%m-%d %H:%M:%S UTC') if job.updated_at else 'N/A' }}</value>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('input')">📥 Input Data</button>
+            <button class="tab-btn" onclick="showTab('output')">📤 Output Data</button>
+            {% if job.insert_payload %}
+            <button class="tab-btn" onclick="showTab('insert-input')">🧩 Insert Input</button>
+            <button class="tab-btn" onclick="showTab('insert-output')">🧩 Insert Output</button>
+            {% endif %}
+            <button class="tab-btn" onclick="showTab('raw')">🔧 Raw JSON</button>
+        </div>
+
+        <!-- Input Tab -->
+        <div id="input" class="tab-content active">
+            <div class="detail-card">
+                <h3>📦 Auto Part Specifications</h3>
+                {% if job.payload and job.payload.autoPartDetails %}
+                    {% set auto = job.payload.autoPartDetails %}
+                    <div class="specs-grid">
+                        <div class="spec-card">
+                            <div class="spec-icon">📏</div>
+                            <div class="spec-info">
+                                <label>Dimensions (L×W×H)</label>
+                                <value>{{ auto.length.value }} × {{ auto.width.value }} × {{ auto.height.value }} mm</value>
+                            </div>
+                        </div>
+                        <div class="spec-card">
+                            <div class="spec-icon">⚖️</div>
+                            <div class="spec-info">
+                                <label>Weight</label>
+                                <value>{{ auto.weight.value }} kg</value>
+                            </div>
+                        </div>
+                        <div class="spec-card">
+                            <div class="spec-icon">🔶</div>
+                            <div class="spec-info">
+                                <label>Fragility</label>
+                                <value>{{ auto.fragility or 'N/A' }}</value>
+                            </div>
+                        </div>
+                        <div class="spec-card">
+                            <div class="spec-icon">📊</div>
+                            <div class="spec-info">
+                                <label>Annual Parts</label>
+                                <value>{{ '{:,}'.format(auto.annual_parts) if auto.annual_parts else 'N/A' }}</value>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="no-data">No auto part details available</p>
+                {% endif %}
+            </div>
+
+            <div class="detail-card">
+                <h3>🏭 Handling Details</h3>
+                {% if job.payload and job.payload.handlingDetails %}
+                    {% set handling = job.payload.handlingDetails %}
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>Stack in Outer Box</label>
+                            <value>{{ '✅ Yes' if handling.stackInOuterBox else '❌ No' }}</value>
+                        </div>
+                        <div class="info-item">
+                            <label>Forklift Used</label>
+                            <value>{{ '✅ Yes' if handling.forkliftUsed else '❌ No' }}</value>
+                        </div>
+                        <div class="info-item">
+                            <label>Orientation Restriction</label>
+                            <value>{{ handling.orientationRestriction|join(', ') if handling.orientationRestriction else 'None' }}</value>
+                        </div>
+                    </div>
+
+                    {% if handling.forkliftUsed and handling.forkliftConstraints %}
+                        <h4 style="margin-top: 20px;">🚜 Forklift Constraints</h4>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label>Capacity</label>
+                                <value>{{ handling.forkliftConstraints.capacity.value }} kg</value>
+                            </div>
+                            <div class="info-item">
+                                <label>Max Dimensions</label>
+                                <value>{{ handling.forkliftConstraints.maxLength.value }} × {{ handling.forkliftConstraints.maxWidth.value }} × {{ handling.forkliftConstraints.maxHeight.value }} mm</value>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <p class="no-data">No handling details available</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Output Tab -->
+        <div id="output" class="tab-content">
+            {% if job.response and job.response.success %}
+                {% set data = job.response.data %}
+                {% if data and data.recommendedOuterBox %}
+                    {% set rec = data.recommendedOuterBox %}
+
+                    <!-- Key Metrics -->
+                    <div class="metrics-grid">
+                        <div class="metric-card highlight">
+                            <div class="metric-icon">💰</div>
+                            <div class="metric-info">
+                                <label>Cost per Part</label>
+                                <value>₹{{ '%.2f'|format(rec.cost_per_part) }}</value>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon">📦</div>
+                            <div class="metric-info">
+                                <label>Parts per Box</label>
+                                <value>{{ rec.total_parts_in_box }}</value>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon">📅</div>
+                            <div class="metric-info">
+                                <label>Annual Cost</label>
+                                <value>₹{{ '{:,}'.format(rec.annual_cost|int) }}</value>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon">📏</div>
+                            <div class="metric-info">
+                                <label>Box Utilization</label>
+                                <value>{{ '%.1f'|format(rec['Box Used %']) }}%</value>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Box Details -->
+                    <div class="detail-card">
+                        <h3>📦 Recommended Box: {{ rec.boxType }}</h3>
+
+                        <div class="box-details-grid">
+                            <div class="box-detail-section">
+                                <h4>Dimensions</h4>
+                                <div class="dimension-display">
+                                    <div class="dim-item">
+                                        <label>External</label>
+                                        <value>{{ rec.externalDimensions.length.value }} × {{ rec.externalDimensions.width.value }} × {{ rec.externalDimensions.height.value }} mm</value>
+                                    </div>
+                                    <div class="dim-item">
+                                        <label>Internal</label>
+                                        <value>{{ rec.internalDimensions.length.value }} × {{ rec.internalDimensions.width.value }} × {{ rec.internalDimensions.height.value }} mm</value>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="box-detail-section">
+                                <h4>Capacity & Weight</h4>
+                                <div class="info-grid">
+                                    <div class="info-item">
+                                        <label>Payload Limit</label>
+                                        <value>{{ rec.payloadLimit.value }} kg</value>
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Total Weight</label>
+                                        <value>{{ '%.2f'|format(rec.total_weight) }} kg</value>
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Parts Efficiency</label>
+                                        <value>{{ '%.1f'|format(rec['Parts Efficiency %']) }}%</value>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Weight Breakdown -->
+                        {% if rec.weight_breakdown %}
+                        <div class="breakdown-section">
+                            <h4>⚖️ Weight Breakdown</h4>
+                            <div class="breakdown-bars">
+                                {% set wb = rec.weight_breakdown %}
+                                <div class="breakdown-item">
+                                    <label>Parts</label>
+                                    <div class="breakdown-bar">
+                                        <div class="bar-fill" style="width: {{ (wb.Parts / rec.total_weight * 100)|round }}%; background: #0a9e7e;"></div>
+                                    </div>
+                                    <span>{{ wb.Parts }} kg</span>
+                                </div>
+                                <div class="breakdown-item">
+                                    <label>Inserts</label>
+                                    <div class="breakdown-bar">
+                                        <div class="bar-fill" style="width: {{ (wb.Inserts / rec.total_weight * 100)|round }}%; background: #ffc107;"></div>
+                                    </div>
+                                    <span>{{ wb.Inserts }} kg</span>
+                                </div>
+                                <div class="breakdown-item">
+                                    <label>Separators</label>
+                                    <div class="breakdown-bar">
+                                        <div class="bar-fill" style="width: {{ (wb.Separators / rec.total_weight * 100)|round }}%; background: #17a2b8;"></div>
+                                    </div>
+                                    <span>{{ wb.Separators }} kg</span>
+                                </div>
+                                <div class="breakdown-item">
+                                    <label>Box</label>
+                                    <div class="breakdown-bar">
+                                        <div class="bar-fill" style="width: {{ (wb.Box / rec.total_weight * 100)|round }}%; background: #6c757d;"></div>
+                                    </div>
+                                    <span>{{ wb.Box }} kg</span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Insert Details -->
+                    {% if rec.insert_details %}
+                    <div class="detail-card">
+                        <h3>🧩 Insert Design</h3>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label>Type</label>
+                                <value>{{ rec.insert_details.type }}</value>
+                            </div>
+                            <div class="info-item">
+                                <label>Matrix Pattern</label>
+                                <value>{{ rec.insert_details.matrix[0] }} × {{ rec.insert_details.matrix[1] }}</value>
+                            </div>
+                            <div class="info-item">
+                                <label>Units per Insert</label>
+                                <value>{{ rec.insert_details.units_per_insert }}</value>
+                            </div>
+                            <div class="info-item">
+                                <label>Material</label>
+                                <value>{{ rec.insert_details.gsm_or_thickness }}</value>
+                            </div>
+                            <div class="info-item">
+                                <label>Weight per Layer</label>
+                                <value>{{ rec.insert_details.weight_kg }} kg</value>
+                            </div>
+                            <div class="info-item">
+                                <label>Layers</label>
+                                <value>{{ rec.layers }}</value>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Alternatives -->
+                    {% if rec.updated_viable_options and rec.updated_viable_options|length > 1 %}
+                    <div class="detail-card">
+                        <h3>🔄 Alternative Options (Top 5)</h3>
+                        <div class="alternatives-table-wrapper">
+                            <table class="comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>Box Type</th>
+                                        <th>Dimensions</th>
+                                        <th>Parts/Box</th>
+                                        <th>Cost/Part</th>
+                                        <th>Annual Cost</th>
+                                        <th>Efficiency</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for alt in rec.updated_viable_options[:5] %}
+                                    <tr>
+                                        <td><strong>{{ alt.boxType }}</strong></td>
+                                        <td>{{ alt.externalDimensions.length.value }} × {{ alt.externalDimensions.width.value }} × {{ alt.externalDimensions.height.value }}</td>
+                                        <td>{{ alt.total_parts_in_box }}</td>
+                                        <td>₹{{ '%.2f'|format(alt.cost_per_part) }}</td>
+                                        <td>₹{{ '{:,}'.format(alt.annual_cost|int) }}</td>
+                                        <td>{{ '%.1f'|format(alt['Parts Efficiency %']) }}%</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% else %}
+                    <div class="detail-card">
+                        <p class="no-data">No recommendation data available</p>
+                    </div>
+                {% endif %}
+            {% elif job.response %}
+                <div class="detail-card error-card">
+                    <h3>❌ Error Response</h3>
+                    <p><strong>Message:</strong> {{ job.response.error or job.response.message }}</p>
+                    {% if job.response.rejection_log %}
+                        <h4>Rejection Log:</h4>
+                        <div class="rejection-log">
+                            {% for box, reason in job.response.rejection_log.items() %}
+                                <div class="rejection-item">
+                                    <strong>{{ box }}:</strong> {{ reason }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="detail-card">
+                    <p class="no-data">No response data available yet</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Insert Input Tab -->
+        {% if job.insert_payload %}
+        <div id="insert-input" class="tab-content">
+            <div class="detail-card">
+                <h3>🧩 Insert Design Request</h3>
+                {% set insert_payload = job.insert_payload %}
+
+                {% if insert_payload.autoPartDetails %}
+                <h4>Part Details</h4>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Dimensions</label>
+                        <value>{{ insert_payload.autoPartDetails.length.value }} × {{ insert_payload.autoPartDetails.width.value }} × {{ insert_payload.autoPartDetails.height.value }} mm</value>
+                    </div>
+                    <div class="info-item">
+                        <label>Weight</label>
+                        <value>{{ insert_payload.autoPartDetails.weight.value }} kg</value>
+                    </div>
+                    <div class="info-item">
+                        <label>Fragility</label>
+                        <value>{{ insert_payload.autoPartDetails.fragility }}</value>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if insert_payload.boxDetails %}
+                <h4 style="margin-top: 20px;">Selected Box</h4>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Box Type</label>
+                        <value>{{ insert_payload.boxDetails.box_type }}</value>
+                    </div>
+                    <div class="info-item">
+                        <label>Dimensions</label>
+                        <value>{{ insert_payload.boxDetails.dims[0] }} × {{ insert_payload.boxDetails.dims[1] }} × {{ insert_payload.boxDetails.dims[2] }} mm</value>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Insert Output Tab -->
+        <div id="insert-output" class="tab-content">
+            {% if job.insert_response and job.insert_response.success %}
+                {% set insert_rec = job.insert_response.data.recommendedOuterBox %}
+                <div class="detail-card">
+                    <h3>✅ Insert Design Result</h3>
+
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-icon">🧩</div>
+                            <div class="metric-info">
+                                <label>Insert Type</label>
+                                <value>{{ insert_rec.insert_details.type }}</value>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon">🔢</div>
+                            <div class="metric-info">
+                                <label>Matrix</label>
+                                <value>{{ insert_rec.insert_details.matrix[0] }} × {{ insert_rec.insert_details.matrix[1] }}</value>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon">📦</div>
+                            <div class="metric-info">
+                                <label>Parts per Box</label>
+                                <value>{{ insert_rec.total_parts_in_box }}</value>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon">📊</div>
+                            <div class="metric-info">
+                                <label>Layers</label>
+                                <value>{{ insert_rec.layers }}</value>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>Material Specification</label>
+                            <value>{{ insert_rec.insert_details.gsm_or_thickness }}</value>
+                        </div>
+                        <div class="info-item">
+                            <label>Weight per Layer</label>
+                            <value>{{ insert_rec.insert_details.weight_kg }} kg</value>
+                        </div>
+                        <div class="info-item">
+                            <label>Standing Category</label>
+                            <value>{{ insert_rec.insert_details.standing_category }}</value>
+                        </div>
+                        <div class="info-item">
+                            <label>Cell Dimensions</label>
+                            <value>{{ insert_rec.insert_details.cell_dims[0] }} × {{ insert_rec.insert_details.cell_dims[1] }} × {{ insert_rec.insert_details.cell_dims[2] }} mm</value>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="detail-card error-card">
+                    <p class="no-data">Insert design failed or not completed</p>
+                </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Raw JSON Tab -->
+        <div id="raw" class="tab-content">
+            <div class="detail-card">
+                <h3>🔧 Raw JSON Data</h3>
+                <pre class="json-display">{{ job|tojson(indent=2) }}</pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.tab-btn');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+    </script>
+
+    <style>
+        .job-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .job-header h1 {
+            margin: 0;
+            font-size: 24px;
+            color: #333;
+        }
+
+        .job-id-full {
+            margin: 5px 0 0 0;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .job-id-full code {
+            background: #f0f0f0;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .job-header-right {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .endpoint-badge-large {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .detail-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .detail-card h3 {
+            margin: 0 0 20px 0;
+            color: #0a9e7e;
+            font-size: 18px;
+        }
+
+        .detail-card h4 {
+            margin: 15px 0 10px 0;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .info-item label {
+            font-size: 13px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .info-item value {
+            font-size: 15px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .spec-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .spec-icon {
+            font-size: 30px;
+        }
+
+        .spec-info {
+            flex: 1;
+        }
+
+        .spec-info label {
+            display: block;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .spec-info value {
+            display: block;
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 20px;
+            border-radius: 10px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .metric-card.highlight {
+            border-color: #0a9e7e;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+        }
+
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .metric-icon {
+            font-size: 32px;
+        }
+
+        .metric-info {
+            flex: 1;
+        }
+
+        .metric-info label {
+            display: block;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .metric-info value {
+            display: block;
+            font-size: 20px;
+            font-weight: 700;
+            color: #0a9e7e;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            border-color: #0a9e7e;
+            color: #0a9e7e;
+        }
+
+        .tab-btn.active {
+            background: #0a9e7e;
+            color: white;
+            border-color: #0a9e7e;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .box-details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .box-detail-section {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .dimension-display {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .dim-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dim-item label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .dim-item value {
+            font-family: monospace;
+            background: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+
+        .breakdown-section {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .breakdown-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .breakdown-item {
+            display: grid;
+            grid-template-columns: 100px 1fr 80px;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .breakdown-item label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .breakdown-bar {
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+
+        .breakdown-item span {
+            text-align: right;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .comparison-table th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .comparison-table td {
+            padding: 12px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .comparison-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .json-display {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .no-data {
+            color: #666;
+            font-style: italic;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .error-card {
+            border-left: 4px solid #dc3545;
+        }
+
+        .rejection-log {
+            margin-top: 15px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .rejection-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .rejection-item:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 768px) {
+            .job-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            .breakdown-item {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</body>
+</html>

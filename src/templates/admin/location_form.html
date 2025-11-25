@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ 'Edit' if location else 'Add' }} Location - Fitsol Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <img src="https://fitsol.green/_next/static/media/logo.1707669a.svg" alt="Fitsol" class="logo">
+                <span class="nav-title">{{ 'Edit' if location else 'Add' }} Location</span>
+            </div>
+            <div class="nav-right">
+                <a href="{{ url_for('transport.locations') }}" class="btn-secondary">Back to Locations</a>
+            </div>
+            <a href="/" class="btn-logout">Packaging Tool</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="form-card">
+            <h2>{{ 'Edit' if location else 'Create New' }} Location</h2>
+
+            <form method="POST">
+                {% if location %}
+                <div class="info-box">
+                    <strong>Original:</strong> {{ location.country }} - {{ location.location }}
+                </div>
+                {% endif %}
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Country*</label>
+                        <input type="text" name="country" value="{{ location.country if location else '' }}"
+                               placeholder="e.g., India, USA, Germany" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Location*</label>
+                        <input type="text" name="location" value="{{ location.location if location else '' }}"
+                               placeholder="e.g., NCR, Delhi, Mumbai" required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">{{ 'Update' if location else 'Create' }} Location</button>
+                    <a href="{{ url_for('transport.locations') }}" class="btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

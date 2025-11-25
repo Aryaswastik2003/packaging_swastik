@@ -1,0 +1,26 @@
+name,category,fuel_type_name,weight_capacity_tonne,container_length,container_width,container_height,emission_factor,mileage_per_km
+TATA ACE,LCV,Diesel Standard,0.85,7.0,4.8,4.8,"{""ef_CO2"": 0.25}",18.0
+ASHOK LEYLAND DOST,LCV,Diesel Standard,1.0,7.0,4.8,4.8,"{""ef_CO2"": 0.25}",17.5
+MAHINDRA BOLERO PICK UP,LCV,Compressed Natural Gas (CNG),1.5,8.0,5.0,4.8,"{""ef_CO2"": 0.15}",14.0
+ASHOK LEYLAND BADA DOST,LCV,Diesel Standard,2.0,9.5,5.5,5.0,"{""ef_CO2"": 0.26}",12.0
+TATA 407,MCV,Diesel Standard,2.5,9.0,5.5,5.0,"{""ef_CO2"": 0.27}",10.5
+EICHER 14 FEET,MCV,Diesel Standard,4.0,14.0,6.0,6.5,"{""ef_CO2"": 0.28}",8.5
+EICHER 17 FEET,MCV,Diesel Standard,5.0,17.0,6.0,7.0,"{""ef_CO2"": 0.28}",7.8
+EICHER 19 FEET (7T),MCV,Diesel Standard,7.0,19.0,7.0,7.0,"{""ef_CO2"": 0.29}",6.5
+EICHER 19 FEET (8T),MCV,Diesel Standard,8.0,19.0,7.0,7.0,"{""ef_CO2"": 0.29}",6.2
+EICHER 19 FEET (9T),HCV,Diesel Standard,9.0,19.0,7.0,7.0,"{""ef_CO2"": 0.30}",6.0
+TATA 22 FEET,HCV,Diesel Standard,10.0,22.0,7.5,7.0,"{""ef_CO2"": 0.30}",5.8
+TATA TRUCK (6 TYRE),HCV,Diesel Standard,9.0,17.5,7.0,7.0,"{""ef_CO2"": 0.30}",6.2
+CONTAINER 20 FT,HCV,Diesel Standard,6.5,20.0,7.5,7.5,"{""ef_CO2"": 0.30}",5.5
+CONTAINER 22 FT (6T),HCV,Diesel Standard,6.0,22.0,8.0,8.0,"{""ef_CO2"": 0.30}",5.3
+CONTAINER 22 FT (7T),HCV,Diesel Standard,7.0,22.0,8.0,8.0,"{""ef_CO2"": 0.30}",5.2
+CONTAINER 22 FT (10T),HCV,Diesel Standard,10.0,22.0,8.0,8.0,"{""ef_CO2"": 0.30}",5.0
+CONTAINER 32 FT SXL (7T),HCV,Diesel Standard,7.0,32.0,8.0,8.0,"{""ef_CO2"": 0.31}",4.8
+CONTAINER 32 FT SXL (7T HIGH),HCV,Diesel Standard,7.0,32.0,8.0,9.0,"{""ef_CO2"": 0.31}",4.8
+CONTAINER 32 FT MXL (15T),HCV,Diesel Standard,15.0,32.0,8.0,9.0,"{""ef_CO2"": 0.32}",4.2
+CONTAINER 32 FT MXL (18T),HCV,Diesel Standard,18.0,32.0,8.0,9.0,"{""ef_CO2"": 0.32}",4.0
+CONTAINER 32 FT MXL 10 FT (15T),HCV,Diesel Standard,15.0,32.0,8.0,10.0,"{""ef_CO2"": 0.32}",4.2
+CONTAINER 32 FT MXL 10 FT (18T),HCV,Diesel Standard,18.0,32.0,8.0,10.0,"{""ef_CO2"": 0.32}",4.0
+20 FEET OPEN ALL SIDE (ODC),HCV,Diesel Standard,7.0,20.0,8.0,8.0,"{""ef_CO2"": 0.30}",5.4
+28 FEET OPEN JCB TRUCK ODC,HCV,Diesel Standard,8.0,28.0,8.0,8.0,"{""ef_CO2"": 0.31}",5.0
+32 FEET OPEN JCB TRUCK ODC,HCV,Diesel Standard,10.0,32.0,8.0,8.0,"{""ef_CO2"": 0.31}",4.8

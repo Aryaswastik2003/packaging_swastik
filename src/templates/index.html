@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <h2>Part Specifications</h2>
+    <form id="optimizationForm">
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Part Length (mm)</label>
+                <input type="number" name="part_length" min="5" value="100" required>
+            </div>
+            <div class="form-group">
+                <label>Part Width (mm)</label>
+                <input type="number" name="part_width" min="5"  value="100" required>
+            </div>
+            <div class="form-group">
+                <label>Part Height (mm)</label>
+                <input type="number" name="part_height" min="5"  value="100" required>
+            </div>
+            <div class="form-group">
+                <label>Part Weight (kg)</label>
+                <input type="number" name="part_weight" min="0.01" step="0.01"  value="3" required>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Fragility Level</label>
+                <select name="fragility" required>
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Orientation Restriction</label>
+                <select name="orientation_restriction">
+                    <option value="None">None</option>
+                    <option value="Length Standing">Length Standing</option>
+                    <option value="Width Standing">Width Standing</option>
+                    <option value="Height Standing">Height Standing</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Annual Parts Quantity</label>
+                <input type="number" name="annual_parts" min="1" value="50000" required>
+            </div>
+        </div>
+
+        <div class="checkbox-group">
+            <label>
+                <input type="checkbox" name="stacking_allowed" checked>
+                Stacking Allowed
+            </label>
+        </div>
+
+        <h3>Forklift Information</h3>
+        <div class="checkbox-group">
+            <label>
+                <input type="checkbox" name="forklift_available" id="forkliftCheckbox">
+                Forklift Available
+            </label>
+        </div>
+
+        <div id="forkliftDetails" style="display:none;">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Forklift Capacity (kg)</label>
+                    <input type="number" name="forklift_capacity" min="1" value="1000">
+                </div>
+                <div class="form-group">
+                    <label>Forklift Max Length (mm)</label>
+                    <input type="number" name="forklift_length" min="1" value="1600">
+                </div>
+                <div class="form-group">
+                    <label>Forklift Max Width (mm)</label>
+                    <input type="number" name="forklift_width" min="1" value="1300">
+                </div>
+                <div class="form-group">
+                    <label>Forklift Max Height (mm)</label>
+                    <input type="number" name="forklift_height" min="1" value="2000">
+                </div>
+            </div>
+        </div>
+
+        <h3>Route Information (Optional)</h3>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Source</label>
+                <select name="source">
+                    <option value="">Select</option>
+                    {% for location in locations %}
+                    <option value="{{ location }}">{{ location }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Destination</label>
+                <select name="destination">
+                    <option value="">Select</option>
+                    {% for location in locations %}
+                    <option value="{{ location }}">{{ location }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="route-types">
+            <label>
+                <input type="checkbox" name="highway" id="highwayCheck">
+                Highway
+            </label>
+            <input type="number" name="highway_pct" id="highwayPct" min="0" max="100" value="0" disabled>%
+
+            <label>
+                <input type="checkbox" name="semi_urban" id="semiUrbanCheck">
+                Semi-Urban
+            </label>
+            <input type="number" name="semi_urban_pct" id="semiUrbanPct" min="0" max="100" value="0" disabled>%
+
+            <label>
+                <input type="checkbox" name="village" id="villageCheck">
+                Village
+            </label>
+            <input type="number" name="village_pct" id="villagePct" min="0" max="100" value="0" disabled>%
+        </div>
+
+        <button type="submit" class="btn-primary">Optimize Packaging</button>
+    </form>
+</div>
+
+<div id="results" style="display:none;">
+    <div id="resultsContent"></div>
+</div>
+
+<div id="loading" class="loading" style="display:none;">
+    <div class="spinner"></div>
+    <p>Optimizing packaging...</p>
+</div>
+{% endblock %}

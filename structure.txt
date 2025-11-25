@@ -1,0 +1,75 @@
+.
+├── data
+│   ├── fuel.csv
+│   ├── location.csv
+│   ├── truck_price.csv
+│   └── trucks.csv
+├── deployement
+│   ├── packaging_and_logistics_assistant_dev.service
+│   └── packaging_and_logistics_assistant_prod.service
+├── README.md
+├── requirements.txt
+├── src
+│   ├── app.py
+│   ├── configs
+│   │   ├── config.ini
+│   │   ├── config.py
+│   │   ├── constants.py
+│   │   ├── __init__.py
+│   │   └── rate_limit.py
+│   ├── controllers
+│   │   ├── __init__.py
+│   │   ├── recommendation_controller.py
+│   │   └── truck_optimization_controller.py
+│   ├── __init__.py
+│   ├── models
+│   │   ├── admin.py
+│   │   ├── box.py
+│   │   ├── contact_us.py
+│   │   ├── fuel_model.py
+│   │   ├── __init__.py
+│   │   ├── inserts.py
+│   │   ├── location_model.py
+│   │   ├── price_model.py
+│   │   ├── rate_limiter.py
+│   │   ├── separators.py
+│   │   └── trucks.py
+│   ├── optimizer.py
+│   ├── routes
+│   │   ├── admin_route.py
+│   │   ├── box_route.py
+│   │   ├── contact_route.py
+│   │   ├── email_route.py
+│   │   ├── home_route.py
+│   │   ├── __init__.py
+│   │   ├── insert_route.py
+│   │   ├── location_route.py
+│   │   ├── optimizer_route.py
+│   │   ├── otp_route.py
+│   │   ├── transport_route.py
+│   │   └── trucks_route.py
+│   ├── services
+│   │   ├── auth.py
+│   │   ├── db_cleanup.py
+│   │   ├── email_service.py
+│   │   ├── mongo.py
+│   │   ├── otp_service.py
+│   │   └── rate_limiter.py
+│   ├── setup_admin.py
+│   ├── static
+│   │   ├── css
+│   │   ├── images
+│   │   └── js
+│   ├── templates
+│   │   ├── admin
+│   │   ├── base.html
+│   │   ├── index.html
+│   │   └── results.html
+│   ├── utils
+│   │   ├── api_key.js
+│   │   ├── __init__.py
+│   │   └── utils.py
+│   └── visualizations.py
+└── structure.txt
+
+15 directories, 57 files
